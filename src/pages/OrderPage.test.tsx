@@ -99,4 +99,13 @@ describe('OrderPage', () => {
     expect(within(row).getByText('Поиск остановлен')).toBeInTheDocument()
     expect(screen.queryByText('Ищем у поставщиков')).not.toBeInTheDocument()
   })
+
+  it('иконка копирует номер заявки и подтверждает это', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Скопировать номер заявки' }))
+    expect(writeText).toHaveBeenCalledWith('853933')
+    expect(await screen.findByText('Скопировано')).toBeInTheDocument()
+  })
 })

@@ -1,6 +1,7 @@
 import { AlertIcon, Badge, Card, CheckIcon } from '@/components/ui'
 import type { PaymentView, StageView } from '@/entities/order/status'
 import type { Stage } from '@/entities/order/types'
+import { CopyNumberButton } from './CopyNumberButton'
 
 interface OrderHeroProps {
   number: string
@@ -17,8 +18,12 @@ export function OrderHero({ number, itemsLabel, stage, view, paymentView }: Orde
   return (
     <Card className="p-5 sm:p-6" aria-labelledby="order-status">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-muted text-sm">
-          Заявка <span className="text-ink font-semibold">№&nbsp;{number}</span> · {itemsLabel}
+        <p className="text-muted flex flex-wrap items-center gap-x-1 text-sm">
+          <span>
+            Заявка <span className="text-ink font-semibold">№&nbsp;{number}</span>
+          </span>
+          <CopyNumberButton value={String(number)} />
+          <span>· {itemsLabel}</span>
         </p>
         <span className="ml-auto">
           <Badge tone={paymentView.tone} dot>
