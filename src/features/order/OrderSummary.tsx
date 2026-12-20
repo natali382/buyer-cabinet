@@ -1,9 +1,15 @@
-import { Badge, Card, ClockIcon } from '@/components/ui'
+import { AlertIcon, Badge, Card, ClockIcon } from '@/components/ui'
 import type { PaymentView } from '@/entities/order/status'
 import type { OrderTotals } from '@/entities/order/totals'
 import type { InvoiceDto, OrderItem, Stage } from '@/entities/order/types'
 import { formatKopecks, plural } from '@/lib/format'
 import { InvoiceButton } from './InvoiceButton'
+
+const PAY_STEPS = [
+  'Скачайте счёт и проверьте позиции.',
+  'Оплатите банковским переводом по реквизитам из счёта.',
+  'Мы увидим оплату и начнём собирать заказ — статус обновится здесь.',
+]
 
 interface OrderSummaryProps {
   stage: Stage
@@ -82,20 +88,35 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
       )}
 
       <div className="mt-5">
-        {stage === 'offer_ready' && invoice && (
-          <ol className="bg-canvas mb-4 grid gap-1.5 rounded-lg p-3.5 text-sm">
-            <li>
-              <b>1.</b> Скачайте счёт и проверьте позиции.
-            </li>
-            <li>
-              <b>2.</b> Оплатите банковским переводом по реквизитам из счёта.
-            </li>
-            <li>
-              <b>3.</b> Мы увидим оплату и начнём собирать заказ — статус обновится здесь.
-            </li>
-          </ol>
+        {stage === 'offer_ready' && invoice ? (
+          // Единственное место, где покупатель должен действовать, — выделяем рамкой
+          // цвета «нужно действие» и кладём кнопку счёта внутрь, рядом с первым шагом.
+          <section
+            aria-labelledby="pay-steps"
+            className="border-sun-300 bg-sun-200/60 rounded-lg border-2 p-4"
+          >
+            <h3 id="pay-steps" className="flex items-center gap-2 text-sm font-bold">
+              <AlertIcon width={18} height={18} className="text-sun-800 shrink-0" />
+              Как оплатить заказ
+            </h3>
+            <ol className="mt-3 grid list-none gap-3 p-0 text-sm">
+              {PAY_STEPS.map((step, i) => (
+                <li key={step} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="bg-brand-600 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <InvoiceButton invoice={invoice} className="mt-4" />
+          </section>
+        ) : (
+          <InvoiceButton invoice={invoice} cancelled={stage === 'cancelled'} />
         )}
-        <InvoiceButton invoice={invoice} cancelled={stage === 'cancelled'} />
         <p className="text-muted mt-2 text-center text-xs">
           {invoice
             ? `Счёт ${invoice.number}${invoice.isTraining ? ' · учебный, не для оплаты' : ''}`
