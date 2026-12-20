@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Собирает проект и упаковывает dist/ в release/site.zip для загрузки на хостинг.
-# Архив распаковывается в корень сайта (обычно public_html).
+# Архив распаковывается в корень сайта (обычно public_html) или, при BASE_PATH=/buyer/,
+# в подпапку buyer внутри него.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

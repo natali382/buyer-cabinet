@@ -6,6 +6,9 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Путь, по которому лежит сайт: '/' для корня домена, '/buyer/' для подпапки.
+  // Задаётся при сборке: BASE_PATH=/buyer/ npm run release
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

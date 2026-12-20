@@ -7,7 +7,6 @@ AddDefaultCharset UTF-8
 # чтобы /orders/123 открывался при обновлении страницы и по прямой ссылке.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
   # Редирект HTTP → HTTPS. Включить (раскомментировать) после выпуска SSL-сертификата.
   # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
@@ -17,7 +16,8 @@ AddDefaultCharset UTF-8
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  # Путь без ведущего «/» — правило работает и в корне домена, и в подпапке
+  RewriteRule . index.html [L]
 </IfModule>
 
 # Сжатие
