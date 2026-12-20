@@ -17,6 +17,23 @@ const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
   minute: '2-digit',
 })
 
+const kopecksFormatter = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/**
+ * Деньги в данных хранятся в копейках.
+ * 13178600 → «131 786 ₽»; 12350 → «123,50 ₽» (копейки показываем, только если они есть).
+ */
+export function formatKopecks(kopecks: number): string {
+  return kopecks % 100 === 0
+    ? priceFormatter.format(kopecks / 100)
+    : kopecksFormatter.format(kopecks / 100)
+}
+
 /** 12490 → «12 490 ₽» */
 export function formatPrice(value: number): string {
   return priceFormatter.format(value)

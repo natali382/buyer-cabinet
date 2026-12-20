@@ -1,0 +1,130 @@
+import { Badge, Card, CheckIcon } from '@/components/ui'
+import {
+  getStepState,
+  STAGE_FLOW,
+  STAGE_LABELS,
+  type PaymentView,
+  type StepState,
+} from '@/entities/order/status'
+import type { PaymentState, Stage } from '@/entities/order/types'
+import { cn } from '@/lib/cn'
+
+interface StatusTrackProps {
+  stage: Stage
+  payment: PaymentState
+  paymentView: PaymentView
+}
+
+const PAYMENT_STEPS: { id: PaymentState; label: string }[] = [
+  { id: 'not_issued', label: 'Счёт не выставлен' },
+  { id: 'awaiting', label: 'Ожидает оплаты' },
+  { id: 'paid', label: 'Оплачено' },
+]
+
+function StepDot({ state, index }: { state: StepState; index: number }) {
+  return (
+    <span
+      className={cn(
+        'relative z-10 grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold',
+        state === 'done' && 'bg-brand-600 text-white',
+        state === 'current' && 'bg-sun-300 text-ink ring-sun-200 ring-4',
+        state === 'upcoming' && 'bg-canvas text-muted ring-line ring-1 ring-inset',
+      )}
+    >
+      {state === 'done' ? <CheckIcon width={16} height={16} strokeWidth={2.5} /> : index + 1}
+    </span>
+  )
+}
+
+/**
+ * Две независимые шкалы: обработка заявки (процесс компании) и оплата (действие покупателя).
+ * На телефоне этапы идут столбиком, на компьютере — в строку.
+ */
+export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
+  const cancelled = stage === 'cancelled'
+  const paymentIndex = PAYMENT_STEPS.findIndex((s) => s.id === payment)
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">Ход обработки</h2>
+        {cancelled && (
+          <Badge tone="danger" dot>
+            Заявка отменена
+          </Badge>
+        )}
+      </div>
+
+      <ol className={cn('mt-5 grid gap-0 md:grid-cols-6 md:gap-2', cancelled && 'opacity-50')}>
+        {STAGE_FLOW.map((step, index) => {
+          const state = getStepState(step, stage)
+          const isLast = index === STAGE_FLOW.length - 1
+          return (
+            <li
+              key={step}
+              aria-current={state === 'current' ? 'step' : undefined}
+              className="relative flex gap-3 pb-5 md:flex-col md:gap-2 md:pb-0"
+            >
+              {!isLast && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute top-8 bottom-0 left-4 w-0.5 -translate-x-1/2 md:top-4 md:right-[-0.5rem] md:bottom-auto md:left-8 md:h-0.5 md:w-auto md:translate-x-0',
+                    state === 'done' ? 'bg-brand-600' : 'bg-line',
+                  )}
+                />
+              )}
+              <StepDot state={state} index={index} />
+              <div className="pt-1 md:pt-0">
+                <div
+                  className={cn(
+                    'text-sm leading-snug font-semibold',
+                    state === 'upcoming' && 'text-muted font-medium',
+                  )}
+                >
+                  {STAGE_LABELS[step]}
+                </div>
+                {state === 'current' && !cancelled && (
+                  <div className="text-brand-700 mt-0.5 text-xs font-semibold">Сейчас</div>
+                )}
+                <span className="sr-only">
+                  {state === 'done'
+                    ? '— пройден'
+                    : state === 'current'
+                      ? '— текущий этап'
+                      : '— впереди'}
+                </span>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="border-line mt-5 border-t pt-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h3 className="text-sm font-semibold">Оплата</h3>
+          <Badge tone={paymentView.tone} dot>
+            {paymentView.label}
+          </Badge>
+        </div>
+        <p className="text-muted mt-1.5 text-sm">{paymentView.hint}</p>
+        {paymentIndex >= 0 && (
+          <div className="mt-3 flex gap-1.5" aria-hidden="true">
+            {PAYMENT_STEPS.map((s, i) => (
+              <span
+                key={s.id}
+                title={s.label}
+                className={cn(
+                  'h-1.5 flex-1 rounded-full',
+                  i < paymentIndex && 'bg-mint-300',
+                  i === paymentIndex && (payment === 'paid' ? 'bg-mint-300' : 'bg-sun-300'),
+                  i > paymentIndex && 'bg-line',
+                )}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </Card>
+  )
+}

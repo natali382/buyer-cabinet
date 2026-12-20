@@ -30,7 +30,7 @@ export function RouteErrorPage() {
                 <RefreshIcon width={16} height={16} />
                 Обновить
               </Button>
-              <ButtonLink to="/orders">К заказам</ButtonLink>
+              <ButtonLink to="/">К заявке</ButtonLink>
             </div>
           }
         />

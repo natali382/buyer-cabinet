@@ -9,7 +9,7 @@ export function NotFoundPage() {
       <StateMessage
         title="Страница не найдена"
         description="Возможно, ссылка устарела или в адресе опечатка."
-        action={<ButtonLink to="/orders">К заказам</ButtonLink>}
+        action={<ButtonLink to="/">К заявке</ButtonLink>}
       />
     </Card>
   )
