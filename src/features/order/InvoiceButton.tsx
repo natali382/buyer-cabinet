@@ -6,6 +6,8 @@ interface InvoiceButtonProps {
   invoice: InvoiceDto | null
   className?: string
   compact?: boolean
+  /** Заявка отменена: счёт не «пока недоступен», а аннулирован. */
+  cancelled?: boolean
 }
 
 function DownloadIcon() {
@@ -27,7 +29,12 @@ function DownloadIcon() {
 }
 
 /** Настоящая ссылка на PDF с атрибутом download — работает без JS и в любом браузере. */
-export function InvoiceButton({ invoice, className, compact = false }: InvoiceButtonProps) {
+export function InvoiceButton({
+  invoice,
+  className,
+  compact = false,
+  cancelled = false,
+}: InvoiceButtonProps) {
   if (!invoice) {
     return (
       <button
@@ -36,7 +43,7 @@ export function InvoiceButton({ invoice, className, compact = false }: InvoiceBu
         className={cn(buttonClasses({ variant: 'secondary' }), 'w-full', className)}
       >
         <DownloadIcon />
-        Счёт пока недоступен
+        {cancelled ? 'Счёт аннулирован' : 'Счёт пока недоступен'}
       </button>
     )
   }

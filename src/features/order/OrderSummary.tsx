@@ -75,9 +75,9 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
 
       {totals.unavailableCount > 0 && (
         <p className="text-muted mt-4 text-sm">
-          {totals.unavailableCount}{' '}
-          {plural(totals.unavailableCount, ['позицию', 'позиции', 'позиций'])} не нашли у
-          поставщиков — в итог и счёт не {totals.unavailableCount > 1 ? 'включены' : 'включена'}.
+          Не нашли у поставщиков: {totals.unavailableCount}{' '}
+          {plural(totals.unavailableCount, ['позиция', 'позиции', 'позиций'])}. В итог и счёт{' '}
+          {totals.unavailableCount > 1 ? 'они не входят' : 'она не входит'}.
         </p>
       )}
 
@@ -95,7 +95,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
             </li>
           </ol>
         )}
-        <InvoiceButton invoice={invoice} />
+        <InvoiceButton invoice={invoice} cancelled={stage === 'cancelled'} />
         <p className="text-muted mt-2 text-center text-xs">
           {invoice
             ? `Счёт ${invoice.number}${invoice.isTraining ? ' · учебный, не для оплаты' : ''}`

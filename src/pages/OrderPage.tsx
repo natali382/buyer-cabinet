@@ -64,7 +64,7 @@ export function OrderPage() {
 
   const totals = calculateTotals(order.items)
   const stageView = getStageView(order, totals)
-  const paymentView = getPaymentView(order.payment, totals)
+  const paymentView = getPaymentView(order.payment, totals, order.stage)
   const itemsLabel = `${totals.totalCount} ${plural(totals.totalCount, ['позиция', 'позиции', 'позиций'])}`
 
   return (

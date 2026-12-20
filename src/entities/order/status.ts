@@ -31,7 +31,11 @@ export interface PaymentView {
   tone: Tone
 }
 
-export function getPaymentView(payment: PaymentState, totals: OrderTotals): PaymentView {
+export function getPaymentView(
+  payment: PaymentState,
+  totals: OrderTotals,
+  stage: Stage,
+): PaymentView {
   switch (payment) {
     case 'not_issued':
       return {
@@ -40,11 +44,18 @@ export function getPaymentView(payment: PaymentState, totals: OrderTotals): Paym
         tone: 'neutral',
       }
     case 'awaiting':
+      // Пока идёт подбор, оплату не просим: счёт можно скачать заранее, но «ждёт оплаты»
+      // рядом с «от вас ничего не нужно» было бы противоречием.
+      if (stage === 'received' || stage === 'matching') {
+        return {
+          label: 'Не оплачено',
+          hint: `Счёт на ${totals.matchedCount} подобранных ${plural(totals.matchedCount, ['позицию', 'позиции', 'позиций'])} уже можно скачать, например для бухгалтерии. Оплатить попросим, когда согласуем итог.`,
+          tone: 'neutral',
+        }
+      }
       return {
         label: 'Ожидает оплаты',
-        hint: totals.isFinal
-          ? 'Счёт выставлен на итоговую сумму.'
-          : `Счёт выставлен на ${totals.matchedCount} подобранных ${plural(totals.matchedCount, ['позицию', 'позиции', 'позиций'])}.`,
+        hint: 'Счёт выставлен на итоговую сумму.',
         tone: 'warning',
       }
     case 'paid':
@@ -97,11 +108,7 @@ export function getStageView(order: Order, totals: OrderTotals): StageView {
         title: 'Предложение готово',
         description:
           unavailable.length > 0
-            ? `Подобрали ${totals.matchedCount} из ${totals.totalCount} ${itemsWord(totals.totalCount)}. ${unavailable
-                .map((i) => i.clientName)
-                .join(
-                  ', ',
-                )} — нет у поставщиков, в счёт не ${unavailable.length > 1 ? 'включены' : 'включена'}.`
+            ? `Подобрали ${totals.matchedCount} из ${totals.totalCount} ${itemsWord(totals.totalCount)}. Не нашли у поставщиков: ${unavailable.map((i) => i.clientName).join(', ')} — в счёт не ${unavailable.length > 1 ? 'входят' : 'входит'}.`
             : 'Подобрали все позиции заявки. Итоговая сумма окончательная.',
         next: 'После оплаты начнём собирать заказ.',
         action: {
@@ -133,7 +140,7 @@ export function getStageView(order: Order, totals: OrderTotals): StageView {
     case 'cancelled':
       return {
         title: 'Заявка отменена',
-        description: 'Заявка отменена по вашей просьбе. Счёт аннулирован, оплачивать его не нужно.',
+        description: 'Работа по заявке остановлена. Счёт аннулирован, оплачивать его не нужно.',
         next: null,
         action: null,
       }

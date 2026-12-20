@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import dto from '../../../public/data/order.json'
 import { formatKopecks } from '@/lib/format'
 import { applyScenario, SCENARIOS } from './scenarios'
-import { getStageView, getStepState } from './status'
+import { getPaymentView, getStageView, getStepState } from './status'
 import { calculateTotals } from './totals'
 import type { OrderDto } from './types'
 
@@ -79,5 +79,16 @@ describe('formatKopecks', () => {
   it('показывает копейки только когда они есть', () => {
     expect(nbsp(formatKopecks(203800))).toBe('2 038 ₽')
     expect(nbsp(formatKopecks(12350))).toBe('123,50 ₽')
+  })
+})
+
+describe('оплата глазами покупателя', () => {
+  it('во время подбора не просим оплату, на согласовании — просим', () => {
+    const view = (id: 'matching' | 'offer_ready') => {
+      const o = applyScenario(order, id)
+      return getPaymentView(o.payment, calculateTotals(o.items), o.stage)
+    }
+    expect(view('matching')).toMatchObject({ label: 'Не оплачено', tone: 'neutral' })
+    expect(view('offer_ready')).toMatchObject({ label: 'Ожидает оплаты', tone: 'warning' })
   })
 })
