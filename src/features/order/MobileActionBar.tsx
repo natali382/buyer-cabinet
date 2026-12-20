@@ -14,13 +14,13 @@ export function MobileActionBar({
   if (!invoice) return null
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:hidden">
-      <div className="bg-ink shadow-pop flex items-center gap-3 rounded-3xl p-2 pl-4 text-white">
+    <div className="bg-surface border-line shadow-pop fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:hidden">
+      <div className="mx-auto flex max-w-6xl items-center gap-3">
         <div className="min-w-0 flex-1">
-          <div className="text-xs text-white/60">{totals.isFinal ? 'Итого' : 'Предварительно'}</div>
-          <div className="font-display truncate font-semibold">
-            {formatKopecks(totals.pricedKopecks)}
+          <div className="text-muted text-xs">
+            {totals.isFinal ? 'Итого' : 'Предварительный итог'}
           </div>
+          <div className="truncate text-lg font-bold">{formatKopecks(totals.pricedKopecks)}</div>
         </div>
         <InvoiceButton invoice={invoice} compact />
       </div>

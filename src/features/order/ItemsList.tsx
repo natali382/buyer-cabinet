@@ -1,13 +1,22 @@
-import { Badge, Card, ClockIcon, TruckIcon } from '@/components/ui'
+import { Badge, Card } from '@/components/ui'
 import type { OrderItem, Stage } from '@/entities/order/types'
 import { cn } from '@/lib/cn'
 import { formatKopecks } from '@/lib/format'
 
-function ArrowDownRight() {
+/**
+ * Колонки таблицы на компьютере: № · позиция (со сроком отгрузки) · кол-во × цена · сумма.
+ * На телефоне та же разметка складывается в карточку — одна разметка на оба вида.
+ */
+const COLUMNS = 'lg:grid-cols-[1.75rem_minmax(0,1fr)_9rem_7rem]'
+
+/** Пока менеджер не взял заявку в работу, позиции «ждут подбора», а не «ищутся». */
+const pendingLabel = (notStarted: boolean) => (notStarted ? 'Ждёт подбора' : 'Ищем у поставщиков')
+
+function ArrowIcon() {
   return (
     <svg
-      width={16}
-      height={16}
+      width={14}
+      height={14}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -15,14 +24,17 @@ function ArrowDownRight() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      className="mt-1 shrink-0"
     >
       <path d="M6 4v9a3 3 0 0 0 3 3h10M15 12l4 4-4 4" />
     </svg>
   )
 }
 
-/** Пока менеджер не взял заявку в работу, позиции «ждут подбора», а не «ищутся». */
-const pendingLabel = (notStarted: boolean) => (notStarted ? 'Ждёт подбора' : 'Ищем у поставщиков')
+/** Подпись поля, видимая только на телефоне (на компьютере её заменяет заголовок колонки). */
+function MobileLabel({ children }: { children: string }) {
+  return <span className="text-muted lg:hidden">{children}: </span>
+}
 
 interface ItemRowProps {
   item: OrderItem
@@ -33,101 +45,84 @@ interface ItemRowProps {
 function ItemRow({ item, index, notStarted }: ItemRowProps) {
   const matched = item.status === 'matched'
   const pending = item.status === 'pending'
+  const unavailable = item.status === 'unavailable'
 
   return (
     <li
       id={`item-${item.id}`}
       tabIndex={-1}
       className={cn(
-        'focus-visible:ring-brand-500 grid scroll-mt-24 gap-x-5 gap-y-3 rounded-2xl p-4 outline-none focus-visible:ring-2 lg:grid-cols-[minmax(0,1fr)_8rem_10rem] lg:items-start',
-        matched && 'bg-surface ring-line ring-1 ring-inset',
-        pending &&
-          (notStarted
-            ? 'bg-surface border-line border-2 border-dashed'
-            : 'bg-sun-200/30 border-sun-300 border-2 border-dashed'),
-        item.status === 'unavailable' && 'bg-pink-100/50 ring-1 ring-pink-300/60 ring-inset',
+        'focus-visible:ring-brand-500 grid scroll-mt-20 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset lg:items-baseline lg:gap-x-4',
+        COLUMNS,
+        pending && !notStarted && 'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
+        unavailable && 'bg-pink-100/60 shadow-[inset_3px_0_0_var(--color-pink-500)]',
       )}
     >
-      {/* Названия: что просили → что предлагаем */}
-      <div className="flex min-w-0 gap-3">
-        <span className="bg-brand-50 text-brand-700 grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold">
-          {index + 1}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-muted text-xs font-semibold tracking-wide uppercase">
-            Вы запросили
-          </div>
-          <p className="mt-0.5 font-medium break-words">{item.clientName}</p>
+      <span className="text-muted row-span-3 lg:row-span-1">{index + 1}</span>
 
-          <div className="mt-2.5 flex gap-1.5">
-            <ArrowDownRight />
-            <div className="min-w-0 flex-1">
-              {matched && (
-                <>
-                  <div className="text-brand-700 text-xs font-semibold tracking-wide uppercase">
-                    Предлагаем
-                  </div>
-                  <p className="mt-0.5 font-semibold break-words">{item.supplierName}</p>
-                  {item.supplierSku && (
-                    <p className="text-muted mt-0.5 text-xs">Артикул {item.supplierSku}</p>
-                  )}
-                </>
-              )}
-              {pending && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={notStarted ? 'neutral' : 'warning'} dot>
-                    {pendingLabel(notStarted)}
-                  </Badge>
-                  <span className="text-muted text-sm">Цена и срок появятся после подбора</span>
-                </div>
-              )}
-              {item.status === 'unavailable' && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="danger" dot>
-                    Нет у поставщиков
-                  </Badge>
-                  <span className="text-muted text-sm">Не входит в счёт</span>
-                </div>
-              )}
-            </div>
+      {/* Что просили → что предлагаем */}
+      <div className="min-w-0">
+        <p className="text-muted break-words">
+          <span className="sr-only">Вы запросили: </span>
+          {item.clientName}
+        </p>
+        <div className="mt-1 flex gap-1.5">
+          <span className="text-muted">
+            <ArrowIcon />
+          </span>
+          <div className="min-w-0">
+            {matched && (
+              <>
+                <p className="font-semibold break-words">
+                  <span className="sr-only">Предлагаем: </span>
+                  {item.supplierName}
+                </p>
+                <p className="text-muted mt-0.5 text-xs">
+                  {item.supplierSku && <>арт. {item.supplierSku} · </>}
+                  отгрузка {item.shippingEta ?? 'уточняется'}
+                </p>
+              </>
+            )}
+            {pending && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Badge tone={notStarted ? 'neutral' : 'warning'} dot>
+                  {pendingLabel(notStarted)}
+                </Badge>
+                <span className="text-muted text-xs">цена и срок появятся после подбора</span>
+              </div>
+            )}
+            {unavailable && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Badge tone="danger" dot>
+                  Нет у поставщиков
+                </Badge>
+                <span className="text-muted text-xs">не входит в счёт</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Количество и цена */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 pl-10 text-sm lg:block lg:pt-5 lg:pl-0 lg:text-right">
-        <div className="font-semibold tabular-nums">
+      <div className="lg:text-right">
+        <MobileLabel>Кол-во</MobileLabel>
+        <span className="font-medium">
           {item.quantity} {item.unit}
-        </div>
-        <div className="text-muted tabular-nums">
-          {item.unitPriceKopecks !== null
-            ? `× ${formatKopecks(item.unitPriceKopecks)}`
-            : 'цена уточняется'}
-        </div>
+        </span>
+        <span className="text-muted">
+          {' × '}
+          {item.unitPriceKopecks !== null ? formatKopecks(item.unitPriceKopecks) : 'цена —'}
+        </span>
       </div>
 
-      {/* Сумма и срок */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pl-10 lg:block lg:pt-5 lg:pl-0 lg:text-right">
+      <div className="lg:text-right">
+        <MobileLabel>Сумма</MobileLabel>
         {item.lineTotalKopecks !== null ? (
-          <div className="font-display font-semibold tabular-nums">
-            {formatKopecks(item.lineTotalKopecks)}
-          </div>
+          <span className="font-semibold">{formatKopecks(item.lineTotalKopecks)}</span>
         ) : (
-          <div className="text-muted text-sm font-medium" aria-label="Сумма ещё не известна">
-            Сумма —
-          </div>
+          <span className="text-muted" aria-label="Сумма ещё не известна">
+            —
+          </span>
         )}
-        {item.shippingEta ? (
-          <div className="text-muted flex items-start gap-1 text-xs lg:mt-1 lg:justify-end">
-            <TruckIcon width={14} height={14} className="mt-px shrink-0" />
-            {item.shippingEta}
-          </div>
-        ) : pending ? (
-          <div className="text-muted flex items-start gap-1 text-xs lg:mt-1 lg:justify-end">
-            <ClockIcon width={14} height={14} />
-            срок неизвестен
-          </div>
-        ) : null}
       </div>
     </li>
   )
@@ -150,13 +145,13 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
   ] as const
 
   return (
-    <Card className="p-3 sm:p-4">
-      <div className="px-2 pt-2 pb-4">
+    <Card className="overflow-hidden">
+      <div className="border-line border-b px-4 py-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold">Товары по заявке</h2>
-          <p className="text-muted text-sm">Ваше название и подобранный товар поставщика</p>
+          <h2 className="text-base font-bold">Товары по заявке</h2>
+          <p className="text-muted text-sm">Ваша позиция → подобранный товар поставщика</p>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
           {chips.map(({ status, label, tone }) =>
             count(status) > 0 ? (
               <Badge key={status} tone={tone} dot>
@@ -174,7 +169,7 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
                 target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 target?.focus({ preventScroll: true })
               }}
-              className="text-brand-700 text-sm font-semibold underline-offset-4 hover:underline"
+              className="text-brand-600 text-sm font-semibold underline-offset-4 hover:underline"
             >
               {firstOpen.status === 'pending'
                 ? 'Показать неподобранную позицию ↓'
@@ -183,15 +178,21 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
           )}
         </div>
       </div>
+
       <div
         aria-hidden="true"
-        className="text-muted hidden px-4 pb-2 text-xs font-semibold tracking-wide uppercase lg:grid lg:grid-cols-[minmax(0,1fr)_8rem_10rem] lg:gap-x-5"
+        className={cn(
+          'text-muted bg-canvas border-line hidden border-b px-4 py-2 text-xs font-semibold lg:grid lg:gap-x-4',
+          COLUMNS,
+        )}
       >
-        <span className="pl-10">Позиция</span>
+        <span>№</span>
+        <span>Позиция заявки → товар поставщика</span>
         <span className="text-right">Кол-во × цена</span>
         <span className="text-right">Сумма</span>
       </div>
-      <ol className="grid gap-2">
+
+      <ol className="divide-line divide-y">
         {items.map((item, index) => (
           <ItemRow key={item.id} item={item} index={index} notStarted={notStarted} />
         ))}

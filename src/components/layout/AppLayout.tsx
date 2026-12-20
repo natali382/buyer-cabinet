@@ -11,20 +11,15 @@ export function AppLayout() {
         К содержимому
       </a>
 
-      <header className="bg-brand-600 sticky top-0 z-30 text-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="bg-sun-300 text-ink grid size-9 -rotate-6 place-items-center rounded-xl shadow-sm">
-              <BagIcon width={20} height={20} />
+      <header className="bg-surface border-line sticky top-0 z-30 border-b">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 font-semibold">
+            <span className="bg-brand-600 grid size-8 place-items-center rounded-lg text-white">
+              <BagIcon width={18} height={18} />
             </span>
-            <span className="leading-tight">
-              <span className="font-display block text-base font-semibold tracking-tight">
-                кабинет
-              </span>
-              <span className="block text-xs text-white/70">покупателя</span>
-            </span>
+            Кабинет покупателя
           </Link>
-          <span className="ml-auto rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+          <span className="text-muted border-line ml-auto rounded-md border px-2 py-0.5 text-xs font-medium">
             Учебный прототип
           </span>
         </div>
@@ -32,7 +27,7 @@ export function AppLayout() {
 
       <main
         id="main"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-32 sm:px-6 sm:pt-8 lg:pb-16"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:pb-12"
       >
         <Outlet />
       </main>

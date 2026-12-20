@@ -1,60 +1,63 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/unbounded';
 @import '@fontsource-variable/manrope';
 
 /*
- * Дизайн-токены. Все цвета, шрифты и радиусы задаются здесь,
- * компоненты используют только эти имена (bg-brand-600, bg-sun-200, font-display и т.д.).
+ * Дизайн-токены. Все цвета, шрифт и радиусы задаются здесь,
+ * компоненты используют только эти имена (bg-brand-600, text-muted, rounded-card и т.д.).
  *
- * Настроение: яркое и живое. Насыщенный фиолетовый — основной цвет,
- * солнечно-жёлтый, мятный, розовый и голубой — для статусов и плиток.
+ * Настроение: спокойный рабочий B2B-интерфейс. Нейтральные поверхности, один основной
+ * цвет (глубокий синий), цвет статусов — только по смыслу:
+ *   sun  — ждёт / нужно внимание (янтарный)
+ *   mint — готово / оплачено (зелёный)
+ *   pink — нет / отменено (красный)
+ *   sky  — информация (голубой)
  */
 @theme {
-  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: 'Unbounded Variable', 'Manrope Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
 
   /* Поверхности и текст */
-  --color-canvas: #f6f4ff;
+  --color-canvas: #f4f5f7;
   --color-surface: #ffffff;
-  --color-line: #e9e5fb;
-  --color-ink: #17132e;
-  --color-muted: #6e6a86;
+  --color-line: #e2e5ea;
+  --color-ink: #151a23;
+  --color-muted: #5d6675;
 
-  /* Основной — электрический фиолетовый */
-  --color-brand-50: #f1edff;
-  --color-brand-100: #e4ddff;
-  --color-brand-200: #cbbdff;
-  --color-brand-300: #a993ff;
-  --color-brand-500: #6d4aff;
-  --color-brand-600: #5b34f5;
-  --color-brand-700: #4824d6;
-  --color-brand-900: #241066;
+  /* Основной — глубокий синий */
+  --color-brand-50: #eef3fa;
+  --color-brand-100: #dce6f4;
+  --color-brand-200: #bccfea;
+  --color-brand-300: #8eaed9;
+  --color-brand-500: #2c5ea8;
+  --color-brand-600: #204e93;
+  --color-brand-700: #193e76;
+  --color-brand-900: #0e2343;
 
-  /* Акценты */
-  --color-sun-200: #ffe68a;
-  --color-sun-300: #ffd84d;
-  --color-sun-800: #7a5200;
+  /* Статусы */
+  --color-sun-200: #fbefcf;
+  --color-sun-300: #e9b949;
+  --color-sun-800: #73520a;
 
-  --color-mint-100: #d4f7e6;
-  --color-mint-300: #7fe3b5;
-  --color-mint-700: #0d7a4f;
+  --color-mint-100: #e2f3e8;
+  --color-mint-300: #57b07a;
+  --color-mint-700: #1d6a3d;
 
-  --color-pink-100: #ffe0ef;
-  --color-pink-300: #ff9cca;
-  --color-pink-500: #f0438f;
-  --color-pink-700: #b8186a;
+  --color-pink-100: #fbe7e7;
+  --color-pink-300: #e7a3a3;
+  --color-pink-500: #c94343;
+  --color-pink-700: #9e2a2a;
 
-  --color-sky-100: #dcefff;
-  --color-sky-300: #8fcbff;
-  --color-sky-700: #135fae;
+  --color-sky-100: #e2effa;
+  --color-sky-300: #7fb2e0;
+  --color-sky-700: #1f5c94;
 
-  --color-peach-100: #ffe6d6;
-  --color-peach-300: #ffb38a;
-  --color-peach-700: #b4430a;
+  --color-peach-100: #fcebdd;
+  --color-peach-300: #ecab78;
+  --color-peach-700: #94450f;
 
-  --radius-card: 1.5rem;
-  --shadow-card: 0 1px 2px rgb(36 16 102 / 0.04), 0 8px 24px -12px rgb(36 16 102 / 0.12);
-  --shadow-pop: 0 12px 32px -12px rgb(91 52 245 / 0.45);
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-pop: 0 -4px 16px -6px rgb(16 24 40 / 0.18);
 }
 
 @layer base {
@@ -66,12 +69,13 @@
 
   body {
     @apply bg-canvas text-ink font-sans;
+    font-variant-numeric: tabular-nums;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display tracking-tight;
+    @apply tracking-tight;
   }
 
   :focus-visible {
@@ -85,6 +89,6 @@
   }
 
   ::selection {
-    @apply bg-sun-300 text-ink;
+    @apply bg-brand-100 text-ink;
   }
 }

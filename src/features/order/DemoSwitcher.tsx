@@ -25,7 +25,7 @@ export function DemoSwitcher({ value, onChange }: DemoSwitcherProps) {
   }
 
   return (
-    <div className="bg-ink rounded-2xl p-3 text-white">
+    <div className="bg-ink rounded-card p-3 text-white">
       <div className="flex items-center gap-2 px-1 pb-2.5 text-xs">
         <span className="bg-sun-300 text-ink rounded-md px-1.5 py-0.5 font-bold">ДЕМО</span>
         <span className="text-white/70">Посмотрите, как меняется страница на разных этапах:</span>
@@ -48,7 +48,7 @@ export function DemoSwitcher({ value, onChange }: DemoSwitcherProps) {
               tabIndex={checked ? 0 : -1}
               onClick={() => onChange(s.id)}
               className={cn(
-                'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                'rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
                 checked
                   ? 'text-ink bg-white'
                   : 'bg-white/8 text-white/80 hover:bg-white/15 hover:text-white',

@@ -21,7 +21,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">
           {stage === 'cancelled'
             ? 'Сумма заявки'
@@ -35,9 +35,9 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
       </div>
 
       {nothingPriced ? (
-        <p className="font-display mt-3 text-xl font-semibold">Посчитаем после подбора</p>
+        <p className="mt-3 text-xl font-bold">Посчитаем после подбора</p>
       ) : (
-        <p className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <p className="mt-2 text-3xl font-bold tracking-tight">
           {formatKopecks(totals.pricedKopecks)}
         </p>
       )}
@@ -51,7 +51,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
           </span>
         </div>
         <div
-          className="bg-brand-100 mt-2 h-2 overflow-hidden rounded-full"
+          className="bg-canvas mt-2 h-1.5 overflow-hidden rounded-full"
           role="progressbar"
           aria-label="Подобрано позиций"
           aria-valuemin={0}
@@ -63,7 +63,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
       </div>
 
       {pending.length > 0 && !nothingPriced && stage !== 'cancelled' && (
-        <div className="bg-sun-200/70 mt-4 flex gap-3 rounded-2xl p-3.5 text-sm">
+        <div className="bg-sun-200 border-sun-300 mt-4 flex gap-3 rounded-lg border p-3.5 text-sm">
           <ClockIcon width={18} height={18} className="text-sun-800 mt-0.5 shrink-0" />
           <p>
             <b>Сумма может вырасти.</b> В итог входят только подобранные позиции. Ещё ищем:{' '}
@@ -83,7 +83,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
 
       <div className="mt-5">
         {stage === 'offer_ready' && invoice && (
-          <ol className="bg-brand-50 mb-4 grid gap-1.5 rounded-2xl p-3.5 text-sm">
+          <ol className="bg-canvas mb-4 grid gap-1.5 rounded-lg p-3.5 text-sm">
             <li>
               <b>1.</b> Скачайте счёт и проверьте позиции.
             </li>

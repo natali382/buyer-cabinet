@@ -68,7 +68,7 @@ export function OrderPage() {
   const itemsLabel = `${totals.totalCount} ${plural(totals.totalCount, ['позиция', 'позиции', 'позиций'])}`
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:gap-6">
+    <div className="grid grid-cols-1 gap-4 sm:gap-5">
       <DemoSwitcher value={scenario} onChange={setScenario} />
 
       <OrderHero
@@ -76,13 +76,14 @@ export function OrderPage() {
         itemsLabel={itemsLabel}
         stage={order.stage}
         view={stageView}
+        paymentView={paymentView}
       />
 
       <StatusTrack stage={order.stage} payment={order.payment} paymentView={paymentView} />
 
       {/* На компьютере: товары слева, итог и реквизиты справа. На телефоне: итог → товары → реквизиты. */}
-      <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1">
           <OrderSummary
             stage={order.stage}
             totals={totals}
@@ -90,7 +91,7 @@ export function OrderPage() {
             invoice={order.invoice}
             paymentView={paymentView}
           />
-          <div className="mt-5 hidden sm:mt-6 lg:block">
+          <div className="mt-4 hidden sm:mt-5 lg:block">
             <PayerCard payer={order.payer} />
           </div>
         </div>
@@ -110,12 +111,12 @@ export function OrderPage() {
 function OrderSkeleton() {
   return (
     <div className="grid gap-6" aria-busy="true" aria-label="Загружаем заявку">
-      <Skeleton className="h-12 rounded-2xl" />
-      <Skeleton className="h-64 rounded-[2rem]" />
-      <Skeleton className="h-40 rounded-3xl" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <Skeleton className="h-96 rounded-3xl" />
-        <Skeleton className="h-72 rounded-3xl" />
+      <Skeleton className="rounded-card h-24" />
+      <Skeleton className="rounded-card h-48" />
+      <Skeleton className="rounded-card h-32" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <Skeleton className="rounded-card h-96" />
+        <Skeleton className="rounded-card h-72" />
       </div>
     </div>
   )

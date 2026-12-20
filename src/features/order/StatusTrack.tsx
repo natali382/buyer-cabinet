@@ -26,10 +26,10 @@ function StepDot({ state, index }: { state: StepState; index: number }) {
   return (
     <span
       className={cn(
-        'relative z-10 grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold',
+        'relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold',
         state === 'done' && 'bg-brand-600 text-white',
-        state === 'current' && 'bg-sun-300 text-ink ring-sun-200 ring-4',
-        state === 'upcoming' && 'bg-canvas text-muted ring-line ring-1 ring-inset',
+        state === 'current' && 'bg-surface text-brand-700 ring-brand-600 ring-2 ring-inset',
+        state === 'upcoming' && 'bg-surface text-muted ring-line ring-1 ring-inset',
       )}
     >
       {state === 'done' ? <CheckIcon width={16} height={16} strokeWidth={2.5} /> : index + 1}
@@ -82,7 +82,7 @@ export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
               key={step}
               className={cn(
                 'h-1.5 flex-1 rounded-full',
-                i < doneCount ? 'bg-brand-600' : i === currentIndex ? 'bg-sun-300' : 'bg-line',
+                i < doneCount ? 'bg-brand-600' : i === currentIndex ? 'bg-brand-300' : 'bg-line',
               )}
             />
           ))}
@@ -124,7 +124,7 @@ export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute top-8 bottom-0 left-4 w-0.5 -translate-x-1/2 md:top-4 md:right-[-0.5rem] md:bottom-auto md:left-8 md:h-0.5 md:w-auto md:translate-x-0',
+                    'absolute top-7 bottom-0 left-3.5 w-0.5 -translate-x-1/2 md:top-3.5 md:right-[-0.5rem] md:bottom-auto md:left-7 md:h-0.5 md:w-auto md:translate-x-0',
                     state === 'done' ? 'bg-brand-600' : 'bg-line',
                   )}
                 />
