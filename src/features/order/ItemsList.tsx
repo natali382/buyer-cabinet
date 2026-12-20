@@ -55,7 +55,8 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
         'focus-visible:ring-brand-500 grid scroll-mt-36 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset lg:items-baseline lg:gap-x-4',
         COLUMNS,
         pending && !notStarted && 'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
-        unavailable && 'bg-pink-100/60 shadow-[inset_3px_0_0_var(--color-pink-500)]',
+        // Не нашли — это не ошибка, а обычный исход подбора: спокойный серый, без красного
+        unavailable && 'bg-canvas/70 shadow-[inset_3px_0_0_var(--color-line)]',
       )}
     >
       <span className="text-muted row-span-3 lg:row-span-1">{index + 1}</span>
@@ -93,10 +94,10 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
             )}
             {unavailable && (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Badge tone="danger" dot>
-                  Нет у поставщиков
+                <Badge tone="neutral" dot>
+                  Не нашли у поставщиков
                 </Badge>
-                <span className="text-muted text-xs">не входит в счёт</span>
+                <span className="text-muted text-xs">платить за неё не нужно</span>
               </div>
             )}
           </div>
@@ -108,10 +109,12 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
         <span className="font-medium">
           {item.quantity} {item.unit}
         </span>
-        <span className="text-muted">
-          {' × '}
-          {item.unitPriceKopecks !== null ? formatKopecks(item.unitPriceKopecks) : 'цена —'}
-        </span>
+        {item.unitPriceKopecks !== null && (
+          <span className="text-muted">
+            {' × '}
+            {formatKopecks(item.unitPriceKopecks)}
+          </span>
+        )}
       </div>
 
       <div className="lg:text-right">
@@ -119,9 +122,8 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
         {item.lineTotalKopecks !== null ? (
           <span className="font-semibold">{formatKopecks(item.lineTotalKopecks)}</span>
         ) : (
-          <span className="text-muted" aria-label="Сумма ещё не известна">
-            —
-          </span>
+          // Не «0 ₽» и не пустота: словами объясняем, почему суммы нет
+          <span className="text-muted">{unavailable ? 'не входит в счёт' : 'уточняется'}</span>
         )}
       </div>
     </li>
@@ -141,7 +143,7 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
       label: notStarted ? 'ждут подбора' : 'ищем',
       tone: notStarted ? 'neutral' : 'warning',
     },
-    { status: 'unavailable', label: 'нет у поставщиков', tone: 'danger' },
+    { status: 'unavailable', label: 'не нашли у поставщиков', tone: 'neutral' },
   ] as const
 
   return (

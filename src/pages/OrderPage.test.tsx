@@ -45,13 +45,22 @@ describe('OrderPage', () => {
     const row = (await screen.findByText('Тройник DN160/110 45°')).closest('li')!
     expect(within(row).getByText('Ищем у поставщиков')).toBeInTheDocument()
     expect(text(row)).not.toMatch(/\b0 ₽/)
+    expect(within(row).getByText('уточняется')).toBeInTheDocument()
     expect(screen.getByText(/Сумма может вырасти/)).toBeInTheDocument()
   })
 
   it('демо-состояние из адреса: «Нужна оплата» просит действие покупателя', async () => {
     renderPage('/?state=offer_ready')
     expect(await screen.findByText('Нужно ваше действие')).toBeInTheDocument()
-    expect(screen.getByText('Нет у поставщиков')).toBeInTheDocument()
+  })
+
+  it('ненайденная позиция не выглядит ошибкой: без красного, с объяснением', async () => {
+    renderPage('/?state=offer_ready')
+    const row = (await screen.findByText('Тройник DN160/110 45°')).closest('li')!
+    expect(within(row).getByText('Не нашли у поставщиков')).toBeInTheDocument()
+    expect(within(row).getByText(/платить за неё не нужно/)).toBeInTheDocument()
+    expect(row.outerHTML).not.toMatch(/pink|danger/)
+    expect(text(row)).not.toMatch(/\b0 ₽/)
   })
 
   it('«Получена»: нет ссылки на неподобранную позицию — не подобрано ничего', async () => {
