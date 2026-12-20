@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import dto from '../../../public/data/order.json'
 import { formatKopecks } from '@/lib/format'
+import { toOrder } from './mapper'
 import { applyScenario, SCENARIOS } from './scenarios'
 import { getPaymentView, getStageView, getStepState } from './status'
 import { calculateTotals } from './totals'
 import type { OrderDto } from './types'
 
-const order = dto as OrderDto
+const raw = dto as OrderDto
+const order = toOrder(raw)
 const nbsp = (s: string) => s.replace(/\s/g, ' ')
 
 describe('учебные данные', () => {
   it('итог по строкам совпадает с итогом заявки и ТЗ (131 786 ₽)', () => {
     const totals = calculateTotals(applyScenario(order, 'matching').items)
-    expect(totals.pricedKopecks).toBe(order.totalKopecks)
+    expect(totals.pricedKopecks).toBe(raw.totalKopecks)
     expect(nbsp(formatKopecks(totals.pricedKopecks))).toBe('131 786 ₽')
   })
 
@@ -46,7 +48,7 @@ describe('демо-состояния', () => {
     const totals = calculateTotals(o.items)
     expect(totals.unavailableCount).toBe(1)
     expect(totals.isFinal).toBe(true)
-    expect(totals.pricedKopecks).toBe(order.totalKopecks)
+    expect(totals.pricedKopecks).toBe(raw.totalKopecks)
   })
 
   it('действие покупателя требуется только на этапе согласования и оплаты', () => {
@@ -90,5 +92,16 @@ describe('оплата глазами покупателя', () => {
     }
     expect(view('matching')).toMatchObject({ label: 'Не оплачено', tone: 'neutral' })
     expect(view('offer_ready')).toMatchObject({ label: 'Ожидает оплаты', tone: 'warning' })
+  })
+})
+
+describe('toOrder', () => {
+  it('учебные данные — этап «Подбор», счёт не оплачен', () => {
+    expect(order.stage).toBe('matching')
+    expect(order.payment).toBe('awaiting')
+  })
+
+  it('битые данные дают понятную ошибку, а не пустую страницу', () => {
+    expect(() => toOrder({} as OrderDto)).toThrow('Неожиданный формат данных заявки')
   })
 })

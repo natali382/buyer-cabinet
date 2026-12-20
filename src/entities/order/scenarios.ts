@@ -1,4 +1,4 @@
-import type { Order, OrderDto, OrderItem, PaymentState, Stage } from './types'
+import type { Order, OrderItem, PaymentState, Stage } from './types'
 
 /**
  * Демо-состояния для проверки интерфейса.
@@ -25,27 +25,6 @@ export function isScenarioId(value: string | null): value is ScenarioId {
   return SCENARIOS.some((s) => s.id === value)
 }
 
-/** Учебные данные как есть: этап выводим из счётчиков, оплату — из статуса счёта. */
-function fromDto(dto: OrderDto): Order {
-  const stage: Stage =
-    dto.processedCount === 0
-      ? 'received'
-      : dto.processedCount < dto.totalCount
-        ? 'matching'
-        : dto.paymentStatus === 'paid'
-          ? 'assembling'
-          : 'offer_ready'
-
-  return {
-    number: dto.number,
-    stage,
-    payment: dto.paymentStatus === 'paid' ? 'paid' : 'awaiting',
-    payer: dto.payer,
-    invoice: dto.invoice,
-    items: dto.items.map((item) => ({ ...item })),
-  }
-}
-
 /** Ещё ничего не подобрано: у позиций нет предложений и цен. */
 const resetMatching = (item: OrderItem): OrderItem => ({
   ...item,
@@ -61,9 +40,8 @@ const resetMatching = (item: OrderItem): OrderItem => ({
 const finishMatching = (item: OrderItem): OrderItem =>
   item.status === 'pending' ? { ...item, status: 'unavailable' } : item
 
-export function applyScenario(dto: OrderDto, scenario: ScenarioId): Order {
-  const base = fromDto(dto)
-
+/** Демо: показывает ту же заявку на другом этапе. Реальные данные не меняет. */
+export function applyScenario(base: Order, scenario: ScenarioId): Order {
   const patch = (
     stage: Stage,
     payment: PaymentState,
