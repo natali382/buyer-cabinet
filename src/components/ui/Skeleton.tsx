@@ -2,6 +2,6 @@ import { cn } from '@/lib/cn'
 
 export function Skeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('animate-pulse rounded-lg bg-stone-200/70', className)} aria-hidden="true" />
+    <div className={cn('bg-brand-100 animate-pulse rounded-lg', className)} aria-hidden="true" />
   )
 }

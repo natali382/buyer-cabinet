@@ -12,7 +12,7 @@ describe('AppLayout', () => {
     )
     render(<RouterProvider router={router} />)
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Мои заказы' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /Привет/ })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Заказы' })[0]).toHaveAttribute(
       'aria-current',
       'page',

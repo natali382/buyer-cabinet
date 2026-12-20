@@ -23,7 +23,7 @@ export function PageHeader({ title, description, actions, back }: PageHeaderProp
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
           {description && <p className="text-muted mt-1 text-sm sm:text-base">{description}</p>}
         </div>
         {actions && <div className="flex gap-2">{actions}</div>}
