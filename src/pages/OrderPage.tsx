@@ -95,7 +95,7 @@ export function OrderPage() {
           </div>
         </div>
         <div className="lg:col-start-1 lg:row-start-1">
-          <ItemsList items={order.items} />
+          <ItemsList items={order.items} stage={order.stage} />
         </div>
         <div className="lg:hidden">
           <PayerCard payer={order.payer} />

@@ -53,4 +53,20 @@ describe('OrderPage', () => {
     expect(await screen.findByText('Нужно ваше действие')).toBeInTheDocument()
     expect(screen.getByText('Нет у поставщиков')).toBeInTheDocument()
   })
+
+  it('«Получена»: нет ссылки на неподобранную позицию — не подобрано ничего', async () => {
+    renderPage('/?state=received')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Заявка получена' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Показать (не)/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Ищем у поставщиков')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Ждёт подбора')).toHaveLength(10)
+  })
+
+  it('«Подбор»: ссылка ведёт к неподобранной позиции', async () => {
+    renderPage()
+    const link = await screen.findByRole('link', { name: /Показать неподобранную позицию/ })
+    expect(link).toHaveAttribute('href', '#item-10')
+  })
 })

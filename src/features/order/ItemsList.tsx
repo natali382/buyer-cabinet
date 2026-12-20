@@ -1,5 +1,5 @@
 import { Badge, Card, ClockIcon, TruckIcon } from '@/components/ui'
-import type { OrderItem } from '@/entities/order/types'
+import type { OrderItem, Stage } from '@/entities/order/types'
 import { cn } from '@/lib/cn'
 import { formatKopecks } from '@/lib/format'
 
@@ -21,7 +21,16 @@ function ArrowDownRight() {
   )
 }
 
-function ItemRow({ item, index }: { item: OrderItem; index: number }) {
+/** Пока менеджер не взял заявку в работу, позиции «ждут подбора», а не «ищутся». */
+const pendingLabel = (notStarted: boolean) => (notStarted ? 'Ждёт подбора' : 'Ищем у поставщиков')
+
+interface ItemRowProps {
+  item: OrderItem
+  index: number
+  notStarted: boolean
+}
+
+function ItemRow({ item, index, notStarted }: ItemRowProps) {
   const matched = item.status === 'matched'
   const pending = item.status === 'pending'
 
@@ -32,7 +41,10 @@ function ItemRow({ item, index }: { item: OrderItem; index: number }) {
       className={cn(
         'focus-visible:ring-brand-500 grid scroll-mt-24 gap-x-5 gap-y-3 rounded-2xl p-4 outline-none focus-visible:ring-2 lg:grid-cols-[minmax(0,1fr)_8rem_10rem] lg:items-start',
         matched && 'bg-surface ring-line ring-1 ring-inset',
-        pending && 'bg-sun-200/30 border-sun-300 border-2 border-dashed',
+        pending &&
+          (notStarted
+            ? 'bg-surface border-line border-2 border-dashed'
+            : 'bg-sun-200/30 border-sun-300 border-2 border-dashed'),
         item.status === 'unavailable' && 'bg-pink-100/50 ring-1 ring-pink-300/60 ring-inset',
       )}
     >
@@ -63,8 +75,8 @@ function ItemRow({ item, index }: { item: OrderItem; index: number }) {
               )}
               {pending && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="warning" dot>
-                    Ищем у поставщиков
+                  <Badge tone={notStarted ? 'neutral' : 'warning'} dot>
+                    {pendingLabel(notStarted)}
                   </Badge>
                   <span className="text-muted text-sm">Цена и срок появятся после подбора</span>
                 </div>
@@ -121,12 +133,19 @@ function ItemRow({ item, index }: { item: OrderItem; index: number }) {
   )
 }
 
-export function ItemsList({ items }: { items: OrderItem[] }) {
+export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }) {
+  const notStarted = stage === 'received'
   const count = (status: OrderItem['status']) => items.filter((i) => i.status === status).length
-  const firstOpen = items.find((i) => i.status !== 'matched')
+  // Ссылка нужна, только когда неподобранное теряется среди подобранного.
+  // Если не подобрано ничего (заявка только получена), искать нечего — весь список такой.
+  const firstOpen = count('matched') > 0 ? items.find((i) => i.status !== 'matched') : undefined
   const chips = [
     { status: 'matched', label: 'подобраны', tone: 'success' },
-    { status: 'pending', label: 'ищем', tone: 'warning' },
+    {
+      status: 'pending',
+      label: notStarted ? 'ждут подбора' : 'ищем',
+      tone: notStarted ? 'neutral' : 'warning',
+    },
     { status: 'unavailable', label: 'нет у поставщиков', tone: 'danger' },
   ] as const
 
@@ -174,7 +193,7 @@ export function ItemsList({ items }: { items: OrderItem[] }) {
       </div>
       <ol className="grid gap-2">
         {items.map((item, index) => (
-          <ItemRow key={item.id} item={item} index={index} />
+          <ItemRow key={item.id} item={item} index={index} notStarted={notStarted} />
         ))}
       </ol>
     </Card>
