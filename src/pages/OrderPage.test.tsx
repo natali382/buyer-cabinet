@@ -54,7 +54,7 @@ describe('OrderPage', () => {
     expect(await screen.findByText('Нужно ваше действие')).toBeInTheDocument()
   })
 
-  it('ненайденная позиция не выглядит ошибкой: без красного, с объяснением', async () => {
+  it('ненайденная позиция не выглядит ошибкой: жёлтая, без красного, с объяснением', async () => {
     renderPage('/?state=offer_ready')
     const row = (await screen.findByText('Тройник DN160/110 45°')).closest('li')!
     expect(within(row).getByText('Не нашли у поставщиков')).toBeInTheDocument()

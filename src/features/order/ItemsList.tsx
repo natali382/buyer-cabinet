@@ -54,9 +54,11 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
       className={cn(
         'focus-visible:ring-brand-500 grid scroll-mt-36 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset lg:items-baseline lg:gap-x-4',
         COLUMNS,
+        // Полоска слева — статус строки с одного взгляда: зелёная — подобрано,
+        // жёлтая — без предложения (ищем или не нашли). Красный не используем: это не ошибка.
+        matched && 'shadow-[inset_3px_0_0_var(--color-mint-300)]',
         pending && !notStarted && 'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
-        // Не нашли — это не ошибка, а обычный исход подбора: спокойный серый, без красного
-        unavailable && 'bg-canvas/70 shadow-[inset_3px_0_0_var(--color-line)]',
+        unavailable && 'bg-sun-200/30 shadow-[inset_3px_0_0_var(--color-sun-300)]',
       )}
     >
       <span className="text-muted row-span-3 lg:row-span-1">{index + 1}</span>
@@ -94,7 +96,7 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
             )}
             {unavailable && (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Badge tone="neutral" dot>
+                <Badge tone="warning" dot>
                   Не нашли у поставщиков
                 </Badge>
                 <span className="text-muted text-xs">платить за неё не нужно</span>
@@ -143,7 +145,7 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
       label: notStarted ? 'ждут подбора' : 'ищем',
       tone: notStarted ? 'neutral' : 'warning',
     },
-    { status: 'unavailable', label: 'не нашли у поставщиков', tone: 'neutral' },
+    { status: 'unavailable', label: 'не нашли у поставщиков', tone: 'warning' },
   ] as const
 
   return (
