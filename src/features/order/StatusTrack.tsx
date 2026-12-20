@@ -1,4 +1,5 @@
-import { Badge, Card, CheckIcon } from '@/components/ui'
+import { useId, useState } from 'react'
+import { Badge, Card, CheckIcon, ChevronRightIcon } from '@/components/ui'
 import {
   getStepState,
   STAGE_FLOW,
@@ -43,6 +44,10 @@ function StepDot({ state, index }: { state: StepState; index: number }) {
 export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
   const cancelled = stage === 'cancelled'
   const paymentIndex = PAYMENT_STEPS.findIndex((s) => s.id === payment)
+  const [expanded, setExpanded] = useState(false)
+  const listId = useId()
+  const currentIndex = STAGE_FLOW.findIndex((step) => getStepState(step, stage) === 'current')
+  const doneCount = STAGE_FLOW.filter((step) => getStepState(step, stage) === 'done').length
 
   return (
     <Card className="p-5 sm:p-6">
@@ -55,7 +60,57 @@ export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
         )}
       </div>
 
-      <ol className={cn('mt-5 grid gap-0 md:grid-cols-6 md:gap-2', cancelled && 'opacity-50')}>
+      {/* Телефон: компактная сводка вместо шести строк; полный список — по кнопке */}
+      <div className="mt-4 md:hidden">
+        <p className="text-sm">
+          {currentIndex >= 0 ? (
+            <>
+              <span className="text-muted">
+                Этап {currentIndex + 1} из {STAGE_FLOW.length}:
+              </span>{' '}
+              <b>{STAGE_LABELS[STAGE_FLOW[currentIndex]]}</b>
+            </>
+          ) : cancelled ? (
+            <span className="text-muted">Обработка остановлена</span>
+          ) : (
+            <b>Все этапы пройдены</b>
+          )}
+        </p>
+        <div className="mt-2.5 flex gap-1" aria-hidden="true">
+          {STAGE_FLOW.map((step, i) => (
+            <span
+              key={step}
+              className={cn(
+                'h-1.5 flex-1 rounded-full',
+                i < doneCount ? 'bg-brand-600' : i === currentIndex ? 'bg-sun-300' : 'bg-line',
+              )}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((v) => !v)}
+          className="text-brand-700 mt-3 inline-flex items-center gap-1 text-sm font-semibold"
+        >
+          {expanded ? 'Свернуть этапы' : 'Все этапы'}
+          <ChevronRightIcon
+            width={16}
+            height={16}
+            className={cn('transition-transform', expanded ? '-rotate-90' : 'rotate-90')}
+          />
+        </button>
+      </div>
+
+      <ol
+        id={listId}
+        className={cn(
+          'mt-5 gap-0 md:grid md:grid-cols-6 md:gap-2',
+          expanded ? 'grid' : 'hidden',
+          cancelled && 'opacity-50',
+        )}
+      >
         {STAGE_FLOW.map((step, index) => {
           const state = getStepState(step, stage)
           const isLast = index === STAGE_FLOW.length - 1

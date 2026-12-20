@@ -25,8 +25,8 @@ export function OrderHero({ number, itemsLabel, stage, view }: OrderHeroProps) {
       {!cancelled && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -top-20 -right-16 size-64 rounded-full bg-pink-500 opacity-70 blur-3xl" />
-          <div className="bg-sun-300 absolute -right-10 -bottom-24 hidden size-48 rounded-full sm:block" />
-          <div className="bg-mint-300 absolute top-8 right-10 hidden size-14 rotate-12 rounded-2xl md:block" />
+          <div className="bg-sun-300 absolute -right-10 -bottom-24 hidden size-48 rounded-full lg:block" />
+          <div className="bg-mint-300 absolute top-8 right-10 hidden size-14 rotate-12 rounded-2xl lg:block" />
         </div>
       )}
 

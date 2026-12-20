@@ -27,8 +27,10 @@ function ItemRow({ item, index }: { item: OrderItem; index: number }) {
 
   return (
     <li
+      id={`item-${item.id}`}
+      tabIndex={-1}
       className={cn(
-        'grid gap-x-5 gap-y-3 rounded-2xl p-4 lg:grid-cols-[minmax(0,1fr)_8rem_10rem] lg:items-start',
+        'focus-visible:ring-brand-500 grid scroll-mt-24 gap-x-5 gap-y-3 rounded-2xl p-4 outline-none focus-visible:ring-2 lg:grid-cols-[minmax(0,1fr)_8rem_10rem] lg:items-start',
         matched && 'bg-surface ring-line ring-1 ring-inset',
         pending && 'bg-sun-200/30 border-sun-300 border-2 border-dashed',
         item.status === 'unavailable' && 'bg-pink-100/50 ring-1 ring-pink-300/60 ring-inset',
@@ -120,11 +122,47 @@ function ItemRow({ item, index }: { item: OrderItem; index: number }) {
 }
 
 export function ItemsList({ items }: { items: OrderItem[] }) {
+  const count = (status: OrderItem['status']) => items.filter((i) => i.status === status).length
+  const firstOpen = items.find((i) => i.status !== 'matched')
+  const chips = [
+    { status: 'matched', label: 'подобраны', tone: 'success' },
+    { status: 'pending', label: 'ищем', tone: 'warning' },
+    { status: 'unavailable', label: 'нет у поставщиков', tone: 'danger' },
+  ] as const
+
   return (
     <Card className="p-3 sm:p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-2 pt-2 pb-4">
-        <h2 className="text-base font-semibold">Товары по заявке</h2>
-        <p className="text-muted text-sm">Ваше название и подобранный товар поставщика</p>
+      <div className="px-2 pt-2 pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold">Товары по заявке</h2>
+          <p className="text-muted text-sm">Ваше название и подобранный товар поставщика</p>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {chips.map(({ status, label, tone }) =>
+            count(status) > 0 ? (
+              <Badge key={status} tone={tone} dot>
+                {count(status)} {label}
+              </Badge>
+            ) : null,
+          )}
+          {firstOpen && (
+            <a
+              href={`#item-${firstOpen.id}`}
+              onClick={(event) => {
+                // Прокручиваем сами: роутер следит за прокруткой и мешает обычному якорю
+                event.preventDefault()
+                const target = document.getElementById(`item-${firstOpen.id}`)
+                target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                target?.focus({ preventScroll: true })
+              }}
+              className="text-brand-700 text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              {firstOpen.status === 'pending'
+                ? 'Показать неподобранную позицию ↓'
+                : 'Показать ненайденную позицию ↓'}
+            </a>
+          )}
+        </div>
       </div>
       <div
         aria-hidden="true"

@@ -82,6 +82,19 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
       )}
 
       <div className="mt-5">
+        {stage === 'offer_ready' && invoice && (
+          <ol className="bg-brand-50 mb-4 grid gap-1.5 rounded-2xl p-3.5 text-sm">
+            <li>
+              <b>1.</b> Скачайте счёт и проверьте позиции.
+            </li>
+            <li>
+              <b>2.</b> Оплатите банковским переводом по реквизитам из счёта.
+            </li>
+            <li>
+              <b>3.</b> Мы увидим оплату и начнём собирать заказ — статус обновится здесь.
+            </li>
+          </ol>
+        )}
         <InvoiceButton invoice={invoice} />
         <p className="text-muted mt-2 text-center text-xs">
           {invoice
