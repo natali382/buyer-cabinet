@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import dto from '../../public/data/order.json'
@@ -68,5 +68,19 @@ describe('OrderPage', () => {
     renderPage()
     const link = await screen.findByRole('link', { name: /Показать неподобранную позицию/ })
     expect(link).toHaveAttribute('href', '#item-10')
+  })
+
+  it('демо-полоска: стрелки и список переключают этап', async () => {
+    renderPage()
+    await screen.findByRole('heading', { level: 1, name: 'Подбираем товары' })
+    fireEvent.click(screen.getByRole('button', { name: 'Следующее состояние' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Предложение готово' }),
+    ).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Состояние заявки'), { target: { value: 'received' } })
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Заявка получена' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Предыдущее состояние' })).toBeDisabled()
   })
 })

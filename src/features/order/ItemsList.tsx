@@ -52,7 +52,7 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
       id={`item-${item.id}`}
       tabIndex={-1}
       className={cn(
-        'focus-visible:ring-brand-500 grid scroll-mt-20 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset lg:items-baseline lg:gap-x-4',
+        'focus-visible:ring-brand-500 grid scroll-mt-36 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset lg:items-baseline lg:gap-x-4',
         COLUMNS,
         pending && !notStarted && 'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
         unavailable && 'bg-pink-100/60 shadow-[inset_3px_0_0_var(--color-pink-500)]',

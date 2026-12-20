@@ -83,7 +83,7 @@ export function OrderPage() {
 
       {/* На компьютере: товары слева, итог и реквизиты справа. На телефоне: итог → товары → реквизиты. */}
       <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1">
+        <div className="lg:sticky lg:top-[8.5rem] lg:col-start-2 lg:row-start-1">
           <OrderSummary
             stage={order.stage}
             totals={totals}
