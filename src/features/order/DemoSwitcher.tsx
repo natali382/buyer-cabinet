@@ -25,16 +25,23 @@ export function DemoSwitcher({ value, onChange }: DemoSwitcherProps) {
   }
 
   return (
-    <div className="bg-ink rounded-card p-3 text-white">
-      <div className="flex items-center gap-2 px-1 pb-2.5 text-xs">
-        <span className="bg-sun-300 text-ink rounded-md px-1.5 py-0.5 font-bold">ДЕМО</span>
-        <span className="text-white/70">Посмотрите, как меняется страница на разных этапах:</span>
+    <section
+      aria-label="Демо-режим"
+      className="border-brand-300 bg-brand-50/60 rounded-card border border-dashed p-3 sm:p-4"
+    >
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-3">
+        <span className="bg-brand-100 text-brand-700 rounded-md px-2 py-0.5 text-xs font-bold tracking-wide uppercase">
+          Демо
+        </span>
+        <span className="text-muted text-sm">
+          Посмотрите, как меняется страница на разных этапах
+        </span>
       </div>
       <div
         role="radiogroup"
         aria-label="Демо-состояние заявки"
         onKeyDown={onKeyDown}
-        className="flex flex-wrap gap-1.5"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
       >
         {SCENARIOS.map((s) => {
           const checked = value === s.id
@@ -48,10 +55,10 @@ export function DemoSwitcher({ value, onChange }: DemoSwitcherProps) {
               tabIndex={checked ? 0 : -1}
               onClick={() => onChange(s.id)}
               className={cn(
-                'rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
+                'h-10 rounded-lg border px-4 text-sm font-semibold whitespace-nowrap transition-colors',
                 checked
-                  ? 'text-ink bg-white'
-                  : 'bg-white/8 text-white/80 hover:bg-white/15 hover:text-white',
+                  ? 'bg-brand-600 border-brand-600 text-white'
+                  : 'bg-surface border-line text-ink hover:border-brand-300 hover:bg-brand-50',
               )}
             >
               {s.label}
@@ -59,6 +66,6 @@ export function DemoSwitcher({ value, onChange }: DemoSwitcherProps) {
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

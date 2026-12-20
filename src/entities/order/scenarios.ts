@@ -9,7 +9,7 @@ import type { Order, OrderDto, OrderItem, PaymentState, Stage } from './types'
  */
 export const SCENARIOS = [
   { id: 'received', label: 'Получена' },
-  { id: 'matching', label: 'Подбор · данные ТЗ' },
+  { id: 'matching', label: 'Подбор (из ТЗ)' },
   { id: 'offer_ready', label: 'Нужна оплата' },
   { id: 'assembling', label: 'Оплачена' },
   { id: 'shipped', label: 'В доставке' },
