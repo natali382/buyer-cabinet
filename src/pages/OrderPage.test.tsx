@@ -92,4 +92,11 @@ describe('OrderPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Предыдущее состояние' })).toBeDisabled()
   })
+
+  it('«Отменена»: поиск позиции остановлен, а не «ищем»', async () => {
+    renderPage('/?state=cancelled')
+    const row = (await screen.findByText('Тройник DN160/110 45°')).closest('li')!
+    expect(within(row).getByText('Поиск остановлен')).toBeInTheDocument()
+    expect(screen.queryByText('Ищем у поставщиков')).not.toBeInTheDocument()
+  })
 })

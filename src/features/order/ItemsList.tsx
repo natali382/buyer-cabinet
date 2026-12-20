@@ -10,7 +10,18 @@ import { formatKopecks } from '@/lib/format'
 const COLUMNS = 'lg:grid-cols-[1.75rem_minmax(0,1fr)_9rem_7rem]'
 
 /** Пока менеджер не взял заявку в работу, позиции «ждут подбора», а не «ищутся». */
-const pendingLabel = (notStarted: boolean) => (notStarted ? 'Ждёт подбора' : 'Ищем у поставщиков')
+/** Как выглядит позиция без предложения: подбор ещё не начат, идёт или остановлен отменой. */
+type PendingMode = 'waiting' | 'searching' | 'stopped'
+const PENDING_LABEL: Record<PendingMode, string> = {
+  waiting: 'Ждёт подбора',
+  searching: 'Ищем у поставщиков',
+  stopped: 'Поиск остановлен',
+}
+const PENDING_HINT: Record<PendingMode, string> = {
+  waiting: 'цена и срок появятся после подбора',
+  searching: 'цена и срок появятся после подбора',
+  stopped: 'заявка отменена',
+}
 
 function ArrowIcon() {
   return (
@@ -39,10 +50,10 @@ function MobileLabel({ children }: { children: string }) {
 interface ItemRowProps {
   item: OrderItem
   index: number
-  notStarted: boolean
+  mode: PendingMode
 }
 
-function ItemRow({ item, index, notStarted }: ItemRowProps) {
+function ItemRow({ item, index, mode }: ItemRowProps) {
   const matched = item.status === 'matched'
   const pending = item.status === 'pending'
   const unavailable = item.status === 'unavailable'
@@ -57,7 +68,9 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
         // Полоска слева — статус строки с одного взгляда: зелёная — подобрано,
         // жёлтая — без предложения (ищем или не нашли). Красный не используем: это не ошибка.
         matched && 'shadow-[inset_3px_0_0_var(--color-mint-300)]',
-        pending && !notStarted && 'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
+        pending &&
+          mode === 'searching' &&
+          'bg-sun-200/50 shadow-[inset_3px_0_0_var(--color-sun-300)]',
         unavailable && 'bg-sun-200/30 shadow-[inset_3px_0_0_var(--color-sun-300)]',
       )}
     >
@@ -88,10 +101,10 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
             )}
             {pending && (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Badge tone={notStarted ? 'neutral' : 'warning'} dot>
-                  {pendingLabel(notStarted)}
+                <Badge tone={mode === 'searching' ? 'warning' : 'neutral'} dot>
+                  {PENDING_LABEL[mode]}
                 </Badge>
-                <span className="text-muted text-xs">цена и срок появятся после подбора</span>
+                <span className="text-muted text-xs">{PENDING_HINT[mode]}</span>
               </div>
             )}
             {unavailable && (
@@ -125,7 +138,9 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
           <span className="font-semibold">{formatKopecks(item.lineTotalKopecks)}</span>
         ) : (
           // Не «0 ₽» и не пустота: словами объясняем, почему суммы нет
-          <span className="text-muted">{unavailable ? 'не входит в счёт' : 'уточняется'}</span>
+          <span className="text-muted">
+            {unavailable || mode === 'stopped' ? 'не входит в счёт' : 'уточняется'}
+          </span>
         )}
       </div>
     </li>
@@ -133,7 +148,8 @@ function ItemRow({ item, index, notStarted }: ItemRowProps) {
 }
 
 export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }) {
-  const notStarted = stage === 'received'
+  const mode: PendingMode =
+    stage === 'received' ? 'waiting' : stage === 'cancelled' ? 'stopped' : 'searching'
   const count = (status: OrderItem['status']) => items.filter((i) => i.status === status).length
   // Ссылка нужна, только когда неподобранное теряется среди подобранного.
   // Если не подобрано ничего (заявка только получена), искать нечего — весь список такой.
@@ -142,8 +158,8 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
     { status: 'matched', label: 'подобраны', tone: 'success' },
     {
       status: 'pending',
-      label: notStarted ? 'ждут подбора' : 'ищем',
-      tone: notStarted ? 'neutral' : 'warning',
+      label: { waiting: 'ждут подбора', searching: 'ищем', stopped: 'поиск остановлен' }[mode],
+      tone: mode === 'searching' ? 'warning' : 'neutral',
     },
     { status: 'unavailable', label: 'не нашли у поставщиков', tone: 'warning' },
   ] as const
@@ -198,7 +214,7 @@ export function ItemsList({ items, stage }: { items: OrderItem[]; stage: Stage }
 
       <ol className="divide-line divide-y">
         {items.map((item, index) => (
-          <ItemRow key={item.id} item={item} index={index} notStarted={notStarted} />
+          <ItemRow key={item.id} item={item} index={index} mode={mode} />
         ))}
       </ol>
     </Card>

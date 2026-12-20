@@ -22,6 +22,12 @@ const PAYMENT_STEPS: { id: PaymentState; label: string }[] = [
   { id: 'paid', label: 'Оплачено' },
 ]
 
+const CURRENT_PAYMENT_COLOR: Partial<Record<PaymentView['tone'], string>> & { neutral: string } = {
+  neutral: 'bg-brand-300',
+  warning: 'bg-sun-300',
+  success: 'bg-mint-300',
+}
+
 function StepDot({ state, index }: { state: StepState; index: number }) {
   return (
     <span
@@ -172,7 +178,8 @@ export function StatusTrack({ stage, payment, paymentView }: StatusTrackProps) {
                 className={cn(
                   'h-1.5 flex-1 rounded-full',
                   i < paymentIndex && 'bg-mint-300',
-                  i === paymentIndex && (payment === 'paid' ? 'bg-mint-300' : 'bg-sun-300'),
+                  // Цвет текущего шага — по смыслу подписи: жёлтый, только когда оплату действительно ждём
+                  i === paymentIndex && CURRENT_PAYMENT_COLOR[paymentView.tone],
                   i > paymentIndex && 'bg-line',
                 )}
               />

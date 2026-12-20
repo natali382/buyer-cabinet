@@ -121,7 +121,7 @@ export function OrderSummary({ stage, totals, items, invoice, paymentView }: Ord
           {invoice
             ? `Счёт ${invoice.number}${invoice.isTraining ? ' · учебный, не для оплаты' : ''}`
             : stage === 'cancelled'
-              ? 'Счёт аннулирован'
+              ? 'Оплачивать его не нужно'
               : 'Появится, когда посчитаем стоимость'}
         </p>
       </div>
